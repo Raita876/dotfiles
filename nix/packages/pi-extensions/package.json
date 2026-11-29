@@ -5,13 +5,13 @@
   "dependencies": {
     "@juicesharp/rpiv-ask-user-question": "2.15.0",
     "@juicesharp/rpiv-todo": "2.15.0",
-    "@narumitw/pi-goal": "0.55.3",
+    "@narumitw/pi-goal": "0.55.5",
     "billion-context": "0.1.216",
-    "cc-safety-net": "2.8.0",
+    "cc-safety-net": "2.8.3",
     "pi-btw": "0.8.1",
     "pi-lsp": "0.1.8",
-    "pi-open-tui": "0.4.6",
-    "pi-subagents": "0.89.1",
+    "pi-open-tui": "0.4.7",
+    "pi-subagents": "0.90.0",
     "pi-web-access": "0.48.0"
   }
 }
