@@ -39,7 +39,6 @@ in
           "/Applications/Discord.app"
           "/Applications/Notion.app"
           "/Applications/Visual Studio Code.app"
-          "/Applications/cmux.app"
         ];
         description = "Dock に並べるアプリ (左から順に)。設定すると既定の並びを丸ごと置き換える";
       };

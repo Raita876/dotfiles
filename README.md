@@ -10,11 +10,11 @@ raita の macOS 環境。Nix flake (nix-darwin + home-manager) で管理する�
 |---|---|
 | `flake.nix` | inputs、`darwinConfigurations."raita-mba"`、外部向けの `darwinModules.default` / `homeModules.default` |
 | `nix/modules/darwin/` | 端末ごとの値の定義 (`options.nix`)、Nix の設定 (`nix.nix`)、macOS のシステム設定 (`system.nix`)、Homebrew の共通設定と単体の cask (`homebrew.nix`)、home-manager の読み込み (`home-manager.nix`) |
-| `nix/modules/darwin/programs/<tool>.nix` | cask と設定ファイルの両方を持つツール (VS Code、cmux、Herdr)。cask、拡張機能、symlink を 1 ファイルにまとめる |
+| `nix/modules/darwin/programs/<tool>.nix` | cask と設定ファイルの両方を持つツール (VS Code、Herdr)。cask、拡張機能、symlink を 1 ファイルにまとめる |
 | `nix/hosts/raita-mba.nix` | 個人用 Mac だけの設定 (ユーザー名・ホスト名、個人用の cask と VS Code 拡張機能) |
 | `nix/modules/home/` | home-manager: 共通オプションと symlink ヘルパー (`options.nix`)、共通スキルの取得・配置 (`agent-skills.nix`)、設定を持たない CLI ツール (`packages.nix`) |
 | `nix/modules/home/programs/<tool>.nix` | 設定を持つツール (zsh、starship、git、gh、direnv、Claude Code、Codex、pi)。パッケージ、symlink、設定を 1 ファイルにまとめる |
-| `zsh/`, `starship/`, `cmux/`, `herdr/`, `vscode/`, `claude/`, `agents/`, `pi/` | 設定ファイル本体。ホームへ symlink される (編集は即反映、rebuild 不要) |
+| `zsh/`, `starship/`, `herdr/`, `vscode/`, `claude/`, `agents/`, `pi/` | 設定ファイル本体。ホームへ symlink される (編集は即反映、rebuild 不要) |
 | `nix/apps.nix` | `nix run .#switch` などの操作 |
 | `nix/tests/` | `default.nix` に登録した設定テストを `nix flake check` で実行 |
 | `templates/node/` | プロジェクト用 devShell の雛形 |
@@ -26,7 +26,6 @@ raita の macOS 環境。Nix flake (nix-darwin + home-manager) で管理する�
 | `zsh/zshrc` | `~/.zshrc` |
 | `zsh/zprofile` | `~/.zprofile` |
 | `starship/starship.toml` | `~/.config/starship.toml` |
-| `cmux/` | `~/.config/cmux` |
 | `herdr/keys.json` | `~/.config/herdr-app/keys.json` |
 | `herdr/mods/pi-space/` | `~/.config/herdr-app/mods/pi-space/` |
 | `vscode/settings.json` | `~/Library/Application Support/Code/User/settings.json` |
@@ -177,7 +176,7 @@ direnv allow                                   # 以後 cd するだけで読み
 
 - 指定するのは Homebrew の名前 (例: `google-chrome`) や VS Code の拡張機能 ID。tap 付きの名前は設定に書かれた名前と完全一致させる
 - `homebrew.casks = [ { name = "slack"; greedy = true; } ];` のような属性セットも `name` で除外できる
-- 除外はすべてのモジュールの一覧をマージした後に適用する。別モジュールの VS Code・cmux・Herdr、個人用ホスト設定、外部で追加した項目も対象で、追加と除外の両方に指定した場合は除外が優先される。存在しない名前は無視する
+- 除外はすべてのモジュールの一覧をマージした後に適用する。別モジュールの VS Code・Herdr、個人用ホスト設定、外部で追加した項目も対象で、追加と除外の両方に指定した場合は除外が優先される。存在しない名前は無視する
 - 除外するのは Homebrew の管理対象だけ。アプリ用の設定ファイルや Dock の項目は削除しない。必要なら `dotfiles.dock.apps` なども変更する
 - VS Code 本体を除外しても `homebrew.vscode` に拡張機能が残っていると、Homebrew Bundle が本体を自動インストールする場合がある。VS Code を使わない場合は `homebrew.vscode = lib.mkForce [ ];` も指定する (モジュールの引数に `lib` を追加する)
 - 実際のアンインストールは `homebrew.onActivation.cleanup` に従う。既定の `"uninstall"` では次回 switch 時に削除されるが、`"none"` では既存のアプリが残る。`"uninstall"` は除外リストのアプリだけでなく、Homebrew の管理一覧にないアプリ全般を削除対象にする
@@ -186,13 +185,13 @@ direnv allow                                   # 以後 cd するだけで読み
 
 | 種類 | 値 | 変え方 |
 |---|---|---|
-| 端末ごとの値 | `dotfiles.username` / `hostname` (必須)、`homedir`、`dir`、`dock.apps` / `dock.others`、`cmux.agent` (cmux で起動するエージェント。`"pi"` (既定)、`"claude"`、`"codex"`) | そのまま書く。Dock は指定すると丸ごと置き換わる |
+| 端末ごとの値 | `dotfiles.username` / `hostname` (必須)、`homedir`、`dir`、`dock.apps` / `dock.others` | そのまま書く。Dock は指定すると丸ごと置き換わる |
 | 初期値 (mkDefault) | `homebrew.onActivation.*`、`nix.gc.*`、`nix.package`、`networking.*Name`、`security.pam.services.sudo_local.touchIdAuth`、`system.defaults.*`、git の `user.name` / `user.email`、gh の `git_protocol`、`dotfiles.claudeCode.settings.*` (hooks を除く)、`programs.pi-coding-agent.settings.defaultProvider` / `defaultModel` | そのまま書けば上書きされる |
 | Homebrew のリスト | `homebrew.brews` / `casks` / `vscode` | 書いた分が追加される。個別に外すには `dotfiles.homebrew.exclude.brews` / `casks` / `vscode` に名前を書く。一覧全体の置き換えには `lib.mkForce` を使う (除外指定は置き換え後にも適用される) |
 | Claude Code の hooks | `dotfiles.claudeCode.settings.hooks.<イベント>` | 同じイベントのリストに書いた分が連結される。Herdr 自動命名の 3 hook をまとめて無効にするには `dotfiles.claudeCode.herdrAutoName.enable = false;`。イベントのリスト全体を置き換える場合は `lib.mkForce` を使う |
 | その他のリスト | `home.packages`、`dotfiles.claudeCode.plugins`、`dotfiles.claudeCode.extraSkills` (名前 → ディレクトリ)、`nix.settings.trusted-users` など | 書いた分が追加される。外すには `lib.mkForce` でリストを丸ごと指定する |
 | 構成の前提 | `system.stateVersion`、`home.stateVersion`、`home-manager.useGlobalPkgs` / `useUserPackages`、`programs.zsh.enable` など | 違う値を書くとエラーになる。変えるなら `lib.mkForce` (基本は変えない) |
-| 共通のファイル | zshrc、zprofile、starship、cmux、Herdr の keys.json、VS Code の settings.json、CLAUDE.md、skills (このリポジトリへの symlink) | zsh は `~/.zshrc.local` に追記する。丸ごと差し替えるなら `home.file."<パス>".source` を `lib.mkForce` |
+| 共通のファイル | zshrc、zprofile、starship、Herdr の keys.json、VS Code の settings.json、CLAUDE.md、skills (このリポジトリへの symlink) | zsh は `~/.zshrc.local` に追記する。丸ごと差し替えるなら `home.file."<パス>".source` を `lib.mkForce` |
 
 home-manager 側の値は `home-manager.users."<ユーザー名>"` の下に書く。例えば Claude Code の権限モードを変えるなら:
 
@@ -225,10 +224,6 @@ home-manager.users."<ユーザー名>".dotfiles.claudeCode = {
 
 ## ツールごとの設定
 
-### Hermes Agent と Discord
-
-Hermes は公式 Nix flake の Discord 依存関係を含む `messaging` パッケージで導入する。Discord アプリは個人ホストの既存 cask で管理する。連携は MCP ではなく Hermes 標準の Gateway を使い、秘密情報は Git / Nix store の外に置く。自動起動は既定で無効。[セットアップ・接続確認・常駐化の手順](hermes/README.md) を参照。
-
 ### Herdr のエージェント操作
 
 共通 skill [`herdr-desktop`](agents/skills/herdr-desktop/SKILL.md) で、デスクトップ版の Space 作成、対話エージェントへの依頼、待機、回答取得を行う。たとえば「Herdr の新規 Space で、ペペロンチーノの作り方をエージェントに尋ねて」と依頼する。
@@ -237,23 +232,13 @@ Hermes は公式 Nix flake の Discord 依存関係を含む `messaging` パッ�
 
 新規 skill の配置には、マージ後に通常の dotfiles で `nix run .#switch` を実行する。Claude Code は `~/.claude/skills/herdr-desktop`、Codex と Pi は `~/.agents/skills/herdr-desktop` から読む。実行中のエージェントに見えなければ、新しいセッションを開始する。skill の追加だけなら Herdr 自体の再起動や環境変数の手動設定は不要。
 
-Hermes には同じ `herdr-desktop` と専用 `herdr-workflow` を `~/.hermes/skills/` に配置する。Discord から作業を依頼すると新規 Space の Pi に委譲し、結果を報告して明示的な終了承諾を待つ。共通 `agents/AGENTS.md` と Hermes 用の方針を `SOUL.md` に結合する方法、反映手順、長時間作業の制限は [hermes/README.md](hermes/README.md#herdr-で作業し人間の承諾後に-space-を閉じる) を参照。
-
 ### Herdr のショートカット
 
-Herdr の macOS アプリ版のキー設定を `herdr/keys.json` で管理する。`⌘N` は `herdr/mods/pi-space/` を介して Pi 入りのスペースを作成する。`settings.json` は Nix で宣言的に管理し、テレメトリを無効化する。既存設定とのマージは行わないため、残したい設定は適用前に Nix へ追加する。適用前に Herdr を終了し、別のターミナルから `switch` した後に起動し直す。cmux との対応と差分、テレメトリの詳細は [herdr/README.md](herdr/README.md) を参照。
+Herdr の macOS アプリ版のキー設定を `herdr/keys.json` で管理する。`⌘N` は `herdr/mods/pi-space/` を介して Pi 入りのスペースを作成する。`settings.json` は Nix で宣言的に管理し、テレメトリを無効化する。既存設定とのマージは行わないため、残したい設定は適用前に Nix へ追加する。適用前に Herdr を終了し、別のターミナルから `switch` した後に起動し直す。キー操作とテレメトリの詳細は [herdr/README.md](herdr/README.md) を参照。
 セッション・レイアウト・配布済み mods は共有しない。
 
 PR のマージ後、通常の `~/Repository/dotfiles` で `nix run .#switch` を実行する。既存の `~/.config/herdr-app/keys.json` と `settings.json` は、既定では Home Manager がそれぞれ `keys.json.before-nix` と `settings.json.before-nix` に自動退避する。安全のため事前の手動バックアップを推奨する。自動退避先が既に存在する場合は、別名に移してから実行する。
 以後キー設定の編集は即反映される。Herdr の設定リセットで symlink が置き換わった場合も、退避先の重複に注意して再度 `switch` する。
-
-### Oh My Pi の設定管理
-
-Oh My Pi (`omp`) は公式 flake の Home Manager モジュールで導入する。既存の `pi` は残し、cmux の既定エージェントも変更しない。
-
-設定は `~/.omp/agent/config.yml` で管理し、pi の設定・拡張とは分ける。現時点では `programs.omp.settings` を宣言せず、OMP 側の設定変更を保持する。今後このオプションを指定する場合、Home Manager の適用時に設定ファイル全体が宣言内容で上書きされる。
-
-本体の更新は `flake.lock` 経由で行う。
 
 ### Pi の設定管理
 
