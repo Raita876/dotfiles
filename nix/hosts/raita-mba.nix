@@ -4,8 +4,6 @@
     hostname = "raita-mba";
   };
 
-  home-manager.users."raita".services.hermes-agent.gateway.enable = true;
-
   homebrew = {
     casks = [
       "discord"
@@ -15,7 +13,6 @@
 
     vscode = [
       "bierner.markdown-mermaid"
-      "bmewburn.vscode-intelephense-client"
       "dbaeumer.vscode-eslint"
       "docker.docker"
       "dsznajder.es7-react-js-snippets"
@@ -31,7 +28,6 @@
       "ms-vscode.makefile-tools"
       "redhat.vscode-yaml"
       "renesaarsoo.sql-formatter-vsc"
-      "timonwong.shellcheck"
     ];
   };
 }
