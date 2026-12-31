@@ -41,7 +41,6 @@ let
             casks = [
               "notion"
               "visual-studio-code"
-              "cmux"
               "herdr-app"
               "discord"
               "excluded-cask"
@@ -82,7 +81,6 @@ let
     "notion"
     "zoom"
     "visual-studio-code"
-    "cmux"
     "herdr-app"
     "discord"
   ];
@@ -96,27 +94,18 @@ let
         "docker-compose"
       ];
     };
-    testHexTap = {
-      expr = builtins.any (tap: tap.name == "anomalyco/tap") baseline.taps;
-      expected = true;
-    };
-    testHexBrewfile = {
-      expr =
-        lib.hasInfix ''tap "anomalyco/tap"'' baseline.brewfile
-        && lib.hasInfix ''cask "anomalyco/tap/hex"'' baseline.brewfile;
-      expected = true;
+    testDefaultTaps = {
+      expr = names baseline.taps;
+      expected = [ ];
     };
     testDefaultCasks = {
       expr = sorted (names baseline.casks);
       expected = sorted [
-        "anomalyco/tap/hex"
-        "ghostty"
         "google-chrome"
         "keyboardcleantool"
         "notion"
         "zoom"
         "visual-studio-code"
-        "cmux"
         "herdr-app"
         "discord"
         "clipy"
@@ -142,6 +131,13 @@ let
           "redis"
         ]
       );
+    };
+    testRemovedVscodeExtensions = {
+      expr = builtins.filter (name: builtins.elem name baseline.vscode) [
+        "timonwong.shellcheck"
+        "bmewburn.vscode-intelephense-client"
+      ];
+      expected = [ ];
     };
     testVscode = {
       expr = sorted configured.vscode;

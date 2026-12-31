@@ -41,7 +41,7 @@ Herdr に条件付き rename API がないため、最後の状態確認と rena
 PI_HERDR_AUTO_NAME=0 pi
 ```
 
-常に無効にする場合は `~/.zshrc.local` に `export PI_HERDR_AUTO_NAME=0` を設定する。Oh My Pi (`omp`) にはこの拡張を読み込まない。
+常に無効にする場合は `~/.zshrc.local` に `export PI_HERDR_AUTO_NAME=0` を設定する。
 
 ### テスト
 
